@@ -1,5 +1,8 @@
 # The Reading Retreat
 
+> **Live preview:** [Open The Reading Retreat](https://retreat.52.62.61.16.nip.io/)
+> Temporary AWS Lightsail preview using Clerk development keys. See [AWS preview details](deploy/aws/README.md).
+
 The project contains a Next.js frontend and three Express microservices:
 
 - `frontend`: Next.js and Clerk on port 3000.
@@ -79,6 +82,8 @@ Each API exposes `/health/live` for process liveness and `/health/ready` for dep
 
 The user service verifies the Clerk session and exchanges it for a one-hour internal application JWT. It signs with an RS256 private key; author and blog verify the issuer, audience, subject, expiry, and user claims using only the public key. Sign in again after updating to a build with the stricter token checks so the app can replace any older session cookie. The AI helper routes require a valid app JWT and share a per-user limit of 10 requests per 15 minutes. Story HTML is sanitized before storage. Feed invalidation uses Redis SCAN in batches to clear search/category/tag variants without blocking Redis with `KEYS`.
 
-## AWS preview
+## Live AWS preview
 
-For the temporary Lightsail preview and HTTPS setup, see [deploy/aws/README.md](deploy/aws/README.md).
+The app is available at [https://retreat.52.62.61.16.nip.io](https://retreat.52.62.61.16.nip.io/). It runs on AWS Lightsail in Sydney, with HTTPS handled by Caddy. The preview uses Clerk development keys and a temporary nip.io hostname; availability depends on the preview instance remaining running.
+
+See [deploy/aws/README.md](deploy/aws/README.md) for deployment setup and operating notes.
