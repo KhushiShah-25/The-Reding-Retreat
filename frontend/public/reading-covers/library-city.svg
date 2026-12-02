@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" fill="none">
+  <defs><linearGradient id="bg" x1="112" y1="34" x2="1060" y2="730" gradientUnits="userSpaceOnUse"><stop stop-color="#C56A49"/><stop offset="1" stop-color="#E4B68A"/></linearGradient></defs>
+  <rect width="1200" height="760" rx="38" fill="url(#bg)"/><circle cx="947" cy="175" r="120" fill="#F3D8A8" opacity=".9"/><path d="M0 560H1200V760H0V560Z" fill="#72483A"/><path d="M106 560V312L220 263V560M220 560V208L330 252V560M330 560V335L453 279V560M453 560V234L575 198V560M575 560V292L700 230V560M700 560V210L832 270V560M832 560V302L958 246V560M958 560V213L1087 277V560" fill="#F0D7B4" stroke="#6B4336" stroke-width="12"/>
+  <text x="80" y="106" fill="#FFF5E5" font-family="Arial,sans-serif" font-size="23" font-weight="700" letter-spacing="7">MARGIN NOTES · 02</text><text x="80" y="658" fill="#FFF5E5" font-family="Georgia,serif" font-size="75">A city made of borrowed time.</text>
+</svg>

@@ -1,0 +1,17 @@
+{
+  "name": "the-reading-retreat",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "stack:up": "docker compose --env-file frontend/.env.local up --build -d",
+    "stack:down": "docker compose --env-file frontend/.env.local down",
+    "stack:status": "docker compose --env-file frontend/.env.local ps",
+    "check:health": "node scripts/smoke-check.mjs",
+    "check:security": "node scripts/security-check.mjs",
+    "check:flows": "node scripts/check-flows.mjs",
+    "seed:demo": "node scripts/seed-demo-stories.mjs",
+    "keys:rotate:local": "node scripts/rotate-local-signing-keys.mjs",
+    "backup:data": "node scripts/backup-data.mjs",
+    "test": "npm run test --prefix services/user && npm run test --prefix services/author && npm run test --prefix services/blog"
+  }
+}

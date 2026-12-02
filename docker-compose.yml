@@ -1,0 +1,165 @@
+services:
+  mongodb:
+    image: mongo:8
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:27018:27017"
+    volumes:
+      - mongodb_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: blogapp
+      RABBITMQ_DEFAULT_PASS: local-dev-password
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  user:
+    build:
+      context: ./services/user
+    restart: unless-stopped
+    env_file:
+      - ./services/user/.env
+    environment:
+      NODE_ENV: production
+      PORT: "5000"
+      MONGO_URI: mongodb://mongodb:27017/TheReadingRetreat
+      MONGO_DB_NAME: TheReadingRetreat
+      ADMIN_EMAIL: "${ADMIN_EMAIL:?Set ADMIN_EMAIL in frontend/.env.local}"
+      CORS_ORIGIN: "${CORS_ORIGIN:-http://localhost:3000}"
+    ports:
+      - "127.0.0.1:5000:5000"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5000/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+
+  author:
+    build:
+      context: ./services/author
+    restart: unless-stopped
+    env_file:
+      - ./services/author/.env
+    environment:
+      NODE_ENV: production
+      PORT: "5001"
+      Rabbimq_Host: rabbitmq
+      Rabbimq_Username: blogapp
+      Rabbimq_Password: local-dev-password
+      ADMIN_EMAIL: "${ADMIN_EMAIL:?Set ADMIN_EMAIL in frontend/.env.local}"
+      CORS_ORIGIN: "${CORS_ORIGIN:-http://localhost:3000}"
+    ports:
+      - "127.0.0.1:5001:5001"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5001/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+
+  blog:
+    build:
+      context: ./services/blog
+    restart: unless-stopped
+    env_file:
+      - ./services/blog/.env
+    environment:
+      NODE_ENV: production
+      PORT: "5002"
+      REDIS_URL: redis://redis:6379
+      USER_SERVICE: http://user:5000
+      Rabbimq_Host: rabbitmq
+      Rabbimq_Username: blogapp
+      Rabbimq_Password: local-dev-password
+      CORS_ORIGIN: "${CORS_ORIGIN:-http://localhost:3000}"
+    ports:
+      - "127.0.0.1:5002:5002"
+    depends_on:
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      author:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5002/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: "${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:?Run Compose with --env-file frontend/.env.local}"
+        NEXT_PUBLIC_USER_SERVICE_URL: "${NEXT_PUBLIC_USER_SERVICE_URL:-http://localhost:5000}"
+        NEXT_PUBLIC_AUTHOR_SERVICE_URL: "${NEXT_PUBLIC_AUTHOR_SERVICE_URL:-http://localhost:5001}"
+        NEXT_PUBLIC_BLOG_SERVICE_URL: "${NEXT_PUBLIC_BLOG_SERVICE_URL:-http://localhost:5002}"
+    restart: unless-stopped
+    env_file:
+      - ./frontend/.env.local
+    environment:
+      NODE_ENV: production
+      USER_SERVICE_INTERNAL_URL: http://user:5000
+      AUTHOR_SERVICE_INTERNAL_URL: http://author:5001
+      BLOG_SERVICE_INTERNAL_URL: http://blog:5002
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      user:
+        condition: service_healthy
+      author:
+        condition: service_healthy
+      blog:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+
+volumes:
+  mongodb_data:
+  redis_data:
+  rabbitmq_data:
