@@ -78,3 +78,7 @@ The local Compose stack is not a production deployment. Before deployment, confi
 Each API exposes `/health/live` for process liveness and `/health/ready` for dependency readiness. Keep these checks private or restrict access at the edge if the hosting platform exposes them publicly. Admin API credentials and `ADMIN_EMAIL` must be set in the user and author service environments.
 
 The user service verifies the Clerk session and exchanges it for a one-hour internal application JWT. It signs with an RS256 private key; author and blog verify the issuer, audience, subject, expiry, and user claims using only the public key. Sign in again after updating to a build with the stricter token checks so the app can replace any older session cookie. The AI helper routes require a valid app JWT and share a per-user limit of 10 requests per 15 minutes. Story HTML is sanitized before storage. Feed invalidation uses Redis SCAN in batches to clear search/category/tag variants without blocking Redis with `KEYS`.
+
+## AWS preview
+
+For the temporary Lightsail preview and HTTPS setup, see [deploy/aws/README.md](deploy/aws/README.md).

@@ -1,0 +1,19 @@
+retreat.{$APP_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy frontend:3000
+}
+
+user.{$APP_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy user:5000
+}
+
+author.{$APP_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy author:5001
+}
+
+blog.{$APP_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy blog:5002
+}

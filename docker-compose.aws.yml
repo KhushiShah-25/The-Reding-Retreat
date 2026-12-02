@@ -1,0 +1,49 @@
+services:
+  user:
+    environment:
+      CORS_ORIGIN: "${CORS_ORIGIN:?Set CORS_ORIGIN in deploy/aws/stack.env}"
+
+  author:
+    environment:
+      CORS_ORIGIN: "${CORS_ORIGIN:?Set CORS_ORIGIN in deploy/aws/stack.env}"
+
+  blog:
+    environment:
+      CORS_ORIGIN: "${CORS_ORIGIN:?Set CORS_ORIGIN in deploy/aws/stack.env}"
+
+  frontend:
+    build:
+      args:
+        NEXT_PUBLIC_USER_SERVICE_URL: "${NEXT_PUBLIC_USER_SERVICE_URL:?Set API URLs in deploy/aws/stack.env}"
+        NEXT_PUBLIC_AUTHOR_SERVICE_URL: "${NEXT_PUBLIC_AUTHOR_SERVICE_URL:?Set API URLs in deploy/aws/stack.env}"
+        NEXT_PUBLIC_BLOG_SERVICE_URL: "${NEXT_PUBLIC_BLOG_SERVICE_URL:?Set API URLs in deploy/aws/stack.env}"
+    environment:
+      NEXT_PUBLIC_USER_SERVICE_URL: "${NEXT_PUBLIC_USER_SERVICE_URL:?Set API URLs in deploy/aws/stack.env}"
+      NEXT_PUBLIC_AUTHOR_SERVICE_URL: "${NEXT_PUBLIC_AUTHOR_SERVICE_URL:?Set API URLs in deploy/aws/stack.env}"
+      NEXT_PUBLIC_BLOG_SERVICE_URL: "${NEXT_PUBLIC_BLOG_SERVICE_URL:?Set API URLs in deploy/aws/stack.env}"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      APP_DOMAIN: "${APP_DOMAIN:?Set APP_DOMAIN in deploy/aws/stack.env}"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/aws/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      frontend:
+        condition: service_healthy
+      user:
+        condition: service_healthy
+      author:
+        condition: service_healthy
+      blog:
+        condition: service_healthy
+
+volumes:
+  caddy_data:
+  caddy_config:
